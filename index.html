@@ -471,7 +471,7 @@ window.renderGov = (G, root) => {
     document.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== b.dataset.tab; });
   }));
 
-  const lockedP = fetch('data/locked.json?v=2612100852').then(r => r.json());
+  const lockedP = fetch('data/locked.json?v=2612101725').then(r => r.json());
   let PW = '';
   const tryOpen = async pw => { B = await unlock(pw, await lockedP); PW = pw; try { sessionStorage.setItem('tsPw', pw); } catch {} document.getElementById('lock').remove(); document.querySelector('.app').hidden = false; render(); spLoad(); try { window.renderGov(B.json.gov, document.getElementById('gov-root')); } catch (e) {} };
   document.getElementById('lockForm').addEventListener('submit', async e => {
@@ -660,7 +660,7 @@ window.renderGov = (G, root) => {
         const ft = el('p', '', p.filesTitle || '보고 자료'); ft.style.cssText = 'font-size:14px;font-weight:700;color:var(--blue);margin-bottom:8px'; fb.appendChild(ft);
         const fr0 = el('div'); fr0.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px'; const fm = el('p', 'mini'); fm.style.marginTop = '8px';
         if (!window.__pfP) window.__pfP = null;
-        const getPf = async f => { if (!window.__pfP) window.__pfP = fetch('docs/planfiles.lock.json?v=2612100852').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(j => unlock(PW, j)); const d = await window.__pfP, x = d.files[f]; if (!x) throw new Error(); return new Blob([b64(x.b64)], { type: x.type || 'application/octet-stream' }); };
+        const getPf = async f => { if (!window.__pfP) window.__pfP = fetch('docs/planfiles.lock.json?v=2612101725').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(j => unlock(PW, j)); const d = await window.__pfP, x = d.files[f]; if (!x) throw new Error(); return new Blob([b64(x.b64)], { type: x.type || 'application/octet-stream' }); };
         pfs.forEach(f => { const bt = el('button', 'btn', f.label || f.file); bt.type = 'button'; bt.title = f.file; bt.style.cssText = 'border:0;cursor:pointer;font-family:inherit';
           bt.addEventListener('click', async () => { bt.disabled = true; fm.textContent = f.file + ' 받는 중입니다.'; try { const u = URL.createObjectURL(await getPf(f.file)), l = document.createElement('a'); l.href = u; l.download = f.file; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); fm.textContent = f.file + ' 받기 완료'; } catch { window.__pfP = null; fm.textContent = '파일을 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.'; } bt.disabled = false; });
           fr0.appendChild(bt); });
@@ -785,6 +785,14 @@ window.renderGov = (G, root) => {
       LT.forEach(a => { const u = el('div', 'uni'); const top = el('div', 'top'); top.appendChild(el('b', '', shortName(a.name))); top.appendChild(el('span', 'rk ' + (STAGES.indexOf(a.stage) >= 3 ? 'rk-g' : 'rk-l'), a.stage)); u.appendChild(top); const tg = el('div', 'tags'); tg.style.cssText = 'margin:8px 0 6px;display:flex;flex-wrap:wrap;gap:6px'; String(a.tags || '').split(' | ').filter(Boolean).forEach(k => tg.appendChild(el('span', 'tag', k))); u.appendChild(tg); const d = days(a.due); u.appendChild(el('p', 'nx', '다음: ' + (a.nextShort || a.next || '-') + (d === null ? '' : d < 0 ? ` · ${-d}일 지남` : ` · D-${d}`))); g2.appendChild(u); });
       lc.appendChild(g2); pr.parentNode.insertBefore(lc, pr.nextSibling);
     }
+    // 2027 부트캠프 협력(12/10): 첨단산업, 청년도약 부트캠프 공모 관련 컨소시엄과 대학 컨택(장기 중점 카드 위에 표시)
+    const BT = sales.filter(a => a.wave === '2027 부트캠프 협력').sort((x, z) => Number(x.rank) - Number(z.rank));
+    if (BT.length) {
+      const bc = el('div', 'card'); bc.style.borderTop = '3px solid var(--blue)'; bc.appendChild(el('h3', '', `2027 부트캠프 협력 · ${BT.length}건`)); bc.appendChild(el('p', 'desc', '첨단산업, 청년도약 인재양성 부트캠프 공모(본 신청 2027.1.4.~1.8.)와 운영 협력. 컨소시엄 파트너와 컨택 중인 대학'));
+      const g3 = el('div', 'prio'); g3.style.marginTop = '10px';
+      BT.forEach(a => { const u = el('div', 'uni'); const top = el('div', 'top'); top.appendChild(el('b', '', shortName(a.name))); top.appendChild(el('span', 'rk ' + (STAGES.indexOf(a.stage) >= 3 ? 'rk-g' : 'rk-l'), a.stage)); u.appendChild(top); const tg = el('div', 'tags'); tg.style.cssText = 'margin:8px 0 6px;display:flex;flex-wrap:wrap;gap:6px'; String(a.tags || '').split(' | ').filter(Boolean).forEach(k => tg.appendChild(el('span', 'tag', k))); u.appendChild(tg); const d = days(a.due); u.appendChild(el('p', 'nx', '다음: ' + (a.nextShort || a.next || '-') + (d === null ? '' : d < 0 ? ` · ${-d}일 지남` : ` · D-${d}`))); g3.appendChild(u); });
+      bc.appendChild(g3); pr.parentNode.insertBefore(bc, pr.nextSibling);
+    }
     const wb = document.getElementById('weeks'); const iso = new Date().toISOString().slice(0, 10);
     let wi = weeks.findIndex(x => iso <= x.to); if (wi < 0) wi = weeks.length - 1;
     weeks.slice(wi, wi + 2).forEach((x, j) => { const d = el('div', 'week'); const top = el('div', 'top'); const off = yes(x.off), done = yes(x.done); top.appendChild(el('span', 'rk ' + (off ? 'rk-l' : done ? 'rk-g' : j === 0 ? 'rk-b' : 'rk-l'), `${date(x.from)}~${date(x.to)}`)); top.appendChild(el('b', '', (j === 0 ? '이번 주 · ' : '다음 주 · ') + x.title + (done ? ' (완료)' : ''))); d.appendChild(top); d.appendChild(el('p', '', x.todo)); if (x.done_when) d.appendChild(el('p', 'dw', '완료 기준: ' + x.done_when)); wb.appendChild(d); });
@@ -801,7 +809,7 @@ window.renderGov = (G, root) => {
       const h = el('h3'); h.appendChild(tag); h.appendChild(document.createTextNode('강원도교육청 정책 비서관 미팅 · 본부장님 연결')); stop.appendChild(h);
       stop.appendChild(el('p', 'desc', '차주 화요일 미팅에서 쓸 한 장 요약입니다. 1안은 현황 직시, 2안은 도약 제안입니다.'));
       let oneP = null; const oneU = {};
-      const getOne = async f => { if (oneU[f]) return oneU[f]; if (!oneP) oneP = fetch('docs/proposals.lock.json?v=2612100852').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(j => unlock(PW, j)); const d = await oneP, x = d.files[f]; if (!x) throw new Error(); return (oneU[f] = URL.createObjectURL(new Blob([b64(x.b64)], { type: x.type || 'application/pdf' }))); };
+      const getOne = async f => { if (oneU[f]) return oneU[f]; if (!oneP) oneP = fetch('docs/proposals.lock.json?v=2612101725').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(j => unlock(PW, j)); const d = await oneP, x = d.files[f]; if (!x) throw new Error(); return (oneU[f] = URL.createObjectURL(new Blob([b64(x.b64)], { type: x.type || 'application/pdf' }))); };
       const ov = el('div'); ov.style.cssText = 'display:none;margin-top:12px;border:1px solid #e5e8eb;border-radius:12px;overflow:hidden;background:#fff';
       const oh = el('div'); oh.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #e5e8eb';
       const ot = el('b', '', ''), ox = el('button', 'btn', '닫기'); ox.type = 'button'; ox.style.cssText = 'border:0;cursor:pointer;font-family:inherit'; oh.appendChild(ot); oh.appendChild(ox); ov.appendChild(oh);
@@ -860,7 +868,7 @@ window.renderGov = (G, root) => {
         const list = el('div'); list.style.cssText = 'display:flex;flex-direction:column;gap:8px';
         let docsP = null; const msg = el('p', 'mini'); msg.style.marginTop = '8px';
         const urls = {};
-        const getDoc = async f => { if (urls[f]) return urls[f]; if (!docsP) docsP = fetch('docs/proposals.lock.json?v=2612100852').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(j => unlock(PW, j)); const d = await docsP, x = d.files[f]; if (!x) throw new Error(); return (urls[f] = URL.createObjectURL(new Blob([b64(x.b64)], { type: x.type || 'application/pdf' }))); };
+        const getDoc = async f => { if (urls[f]) return urls[f]; if (!docsP) docsP = fetch('docs/proposals.lock.json?v=2612101725').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(j => unlock(PW, j)); const d = await docsP, x = d.files[f]; if (!x) throw new Error(); return (urls[f] = URL.createObjectURL(new Blob([b64(x.b64)], { type: x.type || 'application/pdf' }))); };
         const view = el('div'); view.style.cssText = 'display:none;margin-top:12px;border:1px solid #e5e8eb;border-radius:12px;overflow:hidden';
         const vh = el('div'); vh.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #e5e8eb';
         const vt = el('b', '', ''); const vx = el('button', 'btn', '닫기'); vx.type = 'button'; vx.style.cssText = 'border:0;cursor:pointer;font-family:inherit';
