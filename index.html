@@ -742,7 +742,7 @@ window.renderGov = (G, root) => {
       pd.appendChild(el('p', 'desc', '올해 운영을 마친 사업입니다. 매출은 2026 총 매출에 들어 있습니다.'));
       const box = el('div', 'tbox'), tb = el('table'); tb.innerHTML = '<thead><tr><th>사업</th><th>발주처</th><th>기간</th><th>2026 매출</th><th>영업이익률</th></tr></thead>'; const body = el('tbody');
       done.forEach(r => {
-        const tr = el('tr'); const nc = cell(tr, ''); nc.appendChild(el('b', '', r.name)); if (r.note) nc.appendChild(el('div', 'mini', r.note));
+        const tr = el('tr'); const nc = cell(tr, ''); nc.appendChild(el('b', '', r.name)); if (r.note) { const nm = el('div', 'mini', r.note); nm.style.cssText = 'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden'; nc.appendChild(nm); }
         cell(tr, r.client || '-'); const pc = cell(tr, r.period || '-'); pc.style.whiteSpace = 'nowrap';
         const ac = cell(tr, Number(r.amount) > 0 ? eok(r.amount) : '-'); ac.style.whiteSpace = 'nowrap';
         const mc = cell(tr, ''); if (r.margin !== null && r.margin !== undefined && r.margin !== '') { const mv = Number(r.margin); mc.appendChild(el('span', 'rk ' + (mv >= 35 ? 'rk-g' : mv >= 0 ? 'rk-m' : 'rk-h'), mv + '%')); } else mc.textContent = '-';
