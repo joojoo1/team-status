@@ -471,7 +471,7 @@ window.renderGov = (G, root) => {
     document.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== b.dataset.tab; });
   }));
 
-  const lockedP = fetch('data/locked.json?v=261211180124').then(r => r.json());
+  const lockedP = fetch('data/locked.json?v=261211181748').then(r => r.json());
   let PW = '';
   const tryOpen = async pw => { B = await unlock(pw, await lockedP); PW = pw; try { sessionStorage.setItem('tsPw', pw); } catch {} document.getElementById('lock').remove(); document.querySelector('.app').hidden = false; render(); spLoad(); try { window.renderGov(B.json.gov, document.getElementById('gov-root')); } catch (e) {} };
   document.getElementById('lockForm').addEventListener('submit', async e => {
@@ -660,7 +660,7 @@ window.renderGov = (G, root) => {
         const ft = el('p', '', p.filesTitle || '보고 자료'); ft.style.cssText = 'font-size:14px;font-weight:700;color:var(--blue);margin-bottom:8px'; fb.appendChild(ft);
         const fr0 = el('div'); fr0.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px'; const fm = el('p', 'mini'); fm.style.marginTop = '8px';
         if (!window.__pfP) window.__pfP = null;
-        const getPf = async f => { if (!window.__pfP) window.__pfP = fetch('docs/planfiles.lock.json?v=261211180124').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(j => unlock(PW, j)); const d = await window.__pfP, x = d.files[f]; if (!x) throw new Error(); return new Blob([b64(x.b64)], { type: x.type || 'application/octet-stream' }); };
+        const getPf = async f => { if (!window.__pfP) window.__pfP = fetch('docs/planfiles.lock.json?v=261211181748').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(j => unlock(PW, j)); const d = await window.__pfP, x = d.files[f]; if (!x) throw new Error(); return new Blob([b64(x.b64)], { type: x.type || 'application/octet-stream' }); };
         pfs.forEach(f => { const bt = el('button', 'btn', f.label || f.file); bt.type = 'button'; bt.title = f.file; bt.style.cssText = 'border:0;cursor:pointer;font-family:inherit';
           bt.addEventListener('click', async () => { bt.disabled = true; fm.textContent = f.file + ' 받는 중입니다.'; try { const u = URL.createObjectURL(await getPf(f.file)), l = document.createElement('a'); l.href = u; l.download = f.file; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); fm.textContent = f.file + ' 받기 완료'; } catch { window.__pfP = null; fm.textContent = '파일을 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.'; } bt.disabled = false; });
           fr0.appendChild(bt); });
@@ -793,7 +793,7 @@ window.renderGov = (G, root) => {
       if (!fs.length && !m) return;
       const box = el('div'); box.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-top:8px'; const msg = el('p', 'mini'); msg.style.marginTop = '6px';
       const btn = t => { const b = el('button', 'btn', t); b.type = 'button'; b.style.cssText = 'border:0;cursor:pointer;font-family:inherit;font-size:12.5px;padding:6px 12px'; return b; };
-      const getF = async f => { if (!window.__pfP) window.__pfP = fetch('docs/planfiles.lock.json?v=261211180124').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(j => unlock(PW, j)); const d = await window.__pfP, x = d.files[f]; if (!x) throw new Error(); return new Blob([b64(x.b64)], { type: x.type || 'application/octet-stream' }); };
+      const getF = async f => { if (!window.__pfP) window.__pfP = fetch('docs/planfiles.lock.json?v=261211181748').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(j => unlock(PW, j)); const d = await window.__pfP, x = d.files[f]; if (!x) throw new Error(); return new Blob([b64(x.b64)], { type: x.type || 'application/octet-stream' }); };
       if (m) { const b = btn('메일 쓰기'); b.style.background = 'var(--blue)'; b.style.color = '#fff';
         b.addEventListener('click', async () => { let ok = true; try { await navigator.clipboard.writeText(m.body || ''); } catch { ok = false; }
           location.href = 'mailto:' + m.to + '?subject=' + encodeURIComponent(m.subject || '');
@@ -808,7 +808,7 @@ window.renderGov = (G, root) => {
     };
     prioAct.forEach(([u, a]) => salesAct(u, a));
     // 컨택 대학 기준과 구글 시트 컨택 현황 리스트 바로가기(12/11 사용자 지시). 부트캠프 협력 카드 위, 탭 앞
-    { const cc = el('div', 'card'); cc.style.borderTop = '3px solid var(--blue)'; const hd = el('div'); hd.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between'; hd.appendChild(el('h3', '', '컨택 대학 기준')); const ln = el('a', 'btn', '컨택 현황 리스트 바로가기'); ln.href = "https://docs.google.com/spreadsheets/d/1m0GDB1C1gIBCC8AfBz6e-s2kUgddy_ue/edit"; ln.target = '_blank'; ln.rel = 'noopener'; ln.style.cssText = 'font-size:12.5px;padding:6px 12px;text-decoration:none'; hd.appendChild(ln); cc.appendChild(hd);
+    { const cc = el('div', 'card'); cc.style.borderTop = '3px solid var(--blue)'; const hd = el('div'); hd.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between'; hd.appendChild(el('h3', '', '컨택 대학 기준')); const ln = el('a', 'btn', '컨택 현황 리스트 바로가기'); ln.href = "https://docs.google.com/spreadsheets/d/1m0GDB1C1gIBCC8AfBz6e-s2kUgddy_ue/edit"; ln.target = '_blank'; ln.rel = 'noopener'; ln.style.cssText = 'font-size:12.5px;padding:6px 12px;text-decoration:none'; const act = el('div'); act.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center'; act.appendChild(ln); hd.appendChild(act); if (g && g.contact_pdf) { salesAct(act, { files: [{ label: '대학 컨택 현황 PDF 받기', file: g.contact_pdf }] }); act.lastElementChild.previousElementSibling.style.marginTop = '0'; } cc.appendChild(hd);
       const cb = el('div'); cb.style.cssText = 'margin-top:10px;padding:12px 14px;border-radius:10px;background:var(--blue-50);font-size:13px;line-height:1.65';
       [["사업 분야 적합성","AI, 반도체, 제조 등 부트캠프 분야와 연계할 수 있는 학과나 교육 기반을 갖춘 대학"],["사업 참여 및 협력 가능성","신규 공모 참여 가능성이 있거나, 기존 사업단과 추가 교육과정 운영을 협의할 수 있는 대학"],["접점 확보 여부","산학협력단이나 사업단에 직접 연락할 수 있거나, SDT, 넥스비아 등 협력사를 통해 논의를 시작할 수 있는 대학"]].forEach(([h, x], i) => { const r = el('div'); if (i) r.style.marginTop = '4px'; const b = el('b', '', `${i + 1}. ${h}: `); b.style.color = 'var(--blue)'; r.appendChild(b); r.appendChild(document.createTextNode(x)); cb.appendChild(r); });
       cc.appendChild(cb); const tb0 = document.getElementById('tabs'); tb0.parentNode.insertBefore(cc, tb0); }
@@ -835,7 +835,7 @@ window.renderGov = (G, root) => {
       const h = el('h3'); h.appendChild(tag); h.appendChild(document.createTextNode('강원도교육청 정책 비서관 미팅 · 본부장님 연결')); stop.appendChild(h);
       stop.appendChild(el('p', 'desc', '12/18(금)까지 본부장님 연결 예정, 그 자리에서 쓸 한 장 요약입니다. 1안은 현황 직시, 2안은 도약 제안입니다.'));
       let oneP = null; const oneU = {};
-      const getOne = async f => { if (oneU[f]) return oneU[f]; if (!oneP) oneP = fetch('docs/proposals.lock.json?v=261211180124').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(j => unlock(PW, j)); const d = await oneP, x = d.files[f]; if (!x) throw new Error(); return (oneU[f] = URL.createObjectURL(new Blob([b64(x.b64)], { type: x.type || 'application/pdf' }))); };
+      const getOne = async f => { if (oneU[f]) return oneU[f]; if (!oneP) oneP = fetch('docs/proposals.lock.json?v=261211181748').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(j => unlock(PW, j)); const d = await oneP, x = d.files[f]; if (!x) throw new Error(); return (oneU[f] = URL.createObjectURL(new Blob([b64(x.b64)], { type: x.type || 'application/pdf' }))); };
       const ov = el('div'); ov.style.cssText = 'display:none;margin-top:12px;border:1px solid #e5e8eb;border-radius:12px;overflow:hidden;background:#fff';
       const oh = el('div'); oh.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #e5e8eb';
       const ot = el('b', '', ''), ox = el('button', 'btn', '닫기'); ox.type = 'button'; ox.style.cssText = 'border:0;cursor:pointer;font-family:inherit'; oh.appendChild(ot); oh.appendChild(ox); ov.appendChild(oh);
@@ -894,7 +894,7 @@ window.renderGov = (G, root) => {
         const list = el('div'); list.style.cssText = 'display:flex;flex-direction:column;gap:8px';
         let docsP = null; const msg = el('p', 'mini'); msg.style.marginTop = '8px';
         const urls = {};
-        const getDoc = async f => { if (urls[f]) return urls[f]; if (!docsP) docsP = fetch('docs/proposals.lock.json?v=261211180124').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(j => unlock(PW, j)); const d = await docsP, x = d.files[f]; if (!x) throw new Error(); return (urls[f] = URL.createObjectURL(new Blob([b64(x.b64)], { type: x.type || 'application/pdf' }))); };
+        const getDoc = async f => { if (urls[f]) return urls[f]; if (!docsP) docsP = fetch('docs/proposals.lock.json?v=261211181748').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(j => unlock(PW, j)); const d = await docsP, x = d.files[f]; if (!x) throw new Error(); return (urls[f] = URL.createObjectURL(new Blob([b64(x.b64)], { type: x.type || 'application/pdf' }))); };
         const view = el('div'); view.style.cssText = 'display:none;margin-top:12px;border:1px solid #e5e8eb;border-radius:12px;overflow:hidden';
         const vh = el('div'); vh.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #e5e8eb';
         const vt = el('b', '', ''); const vx = el('button', 'btn', '닫기'); vx.type = 'button'; vx.style.cssText = 'border:0;cursor:pointer;font-family:inherit';
