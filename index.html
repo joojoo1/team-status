@@ -183,6 +183,7 @@ a.link:hover { color:var(--blue); text-decoration:underline; }
     <div class="brand"><b>공공사업팀 업무 현황</b><small>담당 최희주</small></div>
     <p class="navg">현황</p>
     <button class="nav" role="tab" aria-selected="true" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12H3l9-9 9 9h-2"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/><path d="M10 12h4v4h-4z"/></svg>홈</button>
+    <button class="nav" role="tab" aria-selected="false" data-go="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="M8 9h8"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>이번 주 업데이트</button>
     <button class="nav" role="tab" aria-selected="false" data-go="proj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="6" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/></svg>사업 현황</button>
     <button class="nav" role="tab" aria-selected="false" data-go="gov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21v-9M10 21v-9M14 21v-9M19 21v-9"/><path d="M12 3l9 5H3z"/></svg>정부 부처 현황</button>
     <button class="nav" role="tab" aria-selected="false" data-go="sales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="9"/><path d="M15 9l6-6"/></svg>영업 현황</button>
@@ -278,6 +279,10 @@ a.link:hover { color:var(--blue); text-decoration:underline; }
       <div class="card"><h3>참고: 2026년 양자 교육 관련 나라장터 입찰</h3><p class="desc">재공고는 단일응찰·무응찰 등으로 경쟁이 약했던 건입니다.</p><div class="tbox"><table>
         <thead><tr><th>공고일</th><th>공고명</th><th class="hide-narrow">발주·수요기관</th><th style="text-align:right">사업 규모</th><th>낙찰·수행사</th></tr></thead>
         <tbody id="t-refs"></tbody></table></div></div>
+    </section>
+    <section class="page" data-page="news" hidden>
+      <div><p class="eyebrow">이번 주 업데이트</p><h1 id="news-title">이번 주 업데이트</h1><p class="sub" id="news-sub"></p></div>
+      <div id="news-root" style="display:flex;flex-direction:column;gap:16px"></div>
     </section>
     <section class="page" data-page="etc" hidden>
       <div><p class="eyebrow">기타</p><h1 id="etc-title">참고 자료</h1><p class="sub" id="etc-sub"></p></div>
@@ -476,7 +481,7 @@ window.renderGov = (G, root) => {
     document.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== b.dataset.tab; });
   }));
 
-  const lockedP = fetch('data/locked.json?v=261222085144').then(r => r.json());
+  const lockedP = fetch('data/locked.json?v=261222153029').then(r => r.json());
   let PW = '';
   const tryOpen = async pw => { B = await unlock(pw, await lockedP); PW = pw; try { sessionStorage.setItem('tsPw', pw); } catch {} document.getElementById('lock').remove(); document.querySelector('.app').hidden = false; render(); spLoad(); try { window.renderGov(B.json.gov, document.getElementById('gov-root')); } catch (e) {} };
   document.getElementById('lockForm').addEventListener('submit', async e => {
@@ -665,7 +670,7 @@ window.renderGov = (G, root) => {
         const ft = el('p', '', p.filesTitle || '보고 자료'); ft.style.cssText = 'font-size:14px;font-weight:700;color:var(--blue);margin-bottom:8px'; fb.appendChild(ft);
         const fr0 = el('div'); fr0.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px'; const fm = el('p', 'mini'); fm.style.marginTop = '8px';
         if (!window.__pfP) window.__pfP = null;
-        const getPf = async f => { if (!window.__pfP) window.__pfP = fetch('docs/planfiles.lock.json?v=261222085144').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(j => unlock(PW, j)); const d = await window.__pfP, x = d.files[f]; if (!x) throw new Error(); return new Blob([b64(x.b64)], { type: x.type || 'application/octet-stream' }); };
+        const getPf = async f => { if (!window.__pfP) window.__pfP = fetch('docs/planfiles.lock.json?v=261222153029').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(j => unlock(PW, j)); const d = await window.__pfP, x = d.files[f]; if (!x) throw new Error(); return new Blob([b64(x.b64)], { type: x.type || 'application/octet-stream' }); };
         pfs.forEach(f => { const bt = el('button', 'btn', f.label || f.file); bt.type = 'button'; bt.title = f.file; bt.style.cssText = 'border:0;cursor:pointer;font-family:inherit';
           bt.addEventListener('click', async () => { bt.disabled = true; fm.textContent = f.file + ' 받는 중입니다.'; try { const u = URL.createObjectURL(await getPf(f.file)), l = document.createElement('a'); l.href = u; l.download = f.file; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); fm.textContent = f.file + ' 받기 완료'; } catch { window.__pfP = null; fm.textContent = '파일을 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.'; } bt.disabled = false; });
           fr0.appendChild(bt); });
@@ -798,7 +803,7 @@ window.renderGov = (G, root) => {
       if (!fs.length && !m) return;
       const box = el('div'); box.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-top:8px'; const msg = el('p', 'mini'); msg.style.marginTop = '6px';
       const btn = t => { const b = el('button', 'btn', t); b.type = 'button'; b.style.cssText = 'border:0;cursor:pointer;font-family:inherit;font-size:12.5px;padding:6px 12px'; return b; };
-      const getF = async f => { if (!window.__pfP) window.__pfP = fetch('docs/planfiles.lock.json?v=261222085144').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(j => unlock(PW, j)); const d = await window.__pfP, x = d.files[f]; if (!x) throw new Error(); return new Blob([b64(x.b64)], { type: x.type || 'application/octet-stream' }); };
+      const getF = async f => { if (!window.__pfP) window.__pfP = fetch('docs/planfiles.lock.json?v=261222153029').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(j => unlock(PW, j)); const d = await window.__pfP, x = d.files[f]; if (!x) throw new Error(); return new Blob([b64(x.b64)], { type: x.type || 'application/octet-stream' }); };
       if (m) { const b = btn('메일 쓰기'); b.style.background = 'var(--blue)'; b.style.color = '#fff';
         b.addEventListener('click', async () => { let ok = true; try { await navigator.clipboard.writeText(m.body || ''); } catch { ok = false; }
           location.href = 'mailto:' + m.to + '?subject=' + encodeURIComponent(m.subject || '');
@@ -851,7 +856,7 @@ window.renderGov = (G, root) => {
       const h = el('h3'); h.appendChild(tag); h.appendChild(document.createTextNode('강원도교육청 정책 비서관 미팅 · 본부장님 연결')); stop.appendChild(h);
       stop.appendChild(el('p', 'desc', '12/18(금)까지 연결, 한 장 요약 1안 현황 직시, 2안 도약 제안'));
       let oneP = null; const oneU = {};
-      const getOne = async f => { if (oneU[f]) return oneU[f]; if (!oneP) oneP = fetch('docs/proposals.lock.json?v=261222085144').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(j => unlock(PW, j)); const d = await oneP, x = d.files[f]; if (!x) throw new Error(); return (oneU[f] = URL.createObjectURL(new Blob([b64(x.b64)], { type: x.type || 'application/pdf' }))); };
+      const getOne = async f => { if (oneU[f]) return oneU[f]; if (!oneP) oneP = fetch('docs/proposals.lock.json?v=261222153029').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(j => unlock(PW, j)); const d = await oneP, x = d.files[f]; if (!x) throw new Error(); return (oneU[f] = URL.createObjectURL(new Blob([b64(x.b64)], { type: x.type || 'application/pdf' }))); };
       const ov = el('div'); ov.style.cssText = 'display:none;margin-top:12px;border:1px solid #e5e8eb;border-radius:12px;overflow:hidden;background:#fff';
       const oh = el('div'); oh.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #e5e8eb';
       const ot = el('b', '', ''), ox = el('button', 'btn', '닫기'); ox.type = 'button'; ox.style.cssText = 'border:0;cursor:pointer;font-family:inherit'; oh.appendChild(ot); oh.appendChild(ox); ov.appendChild(oh);
@@ -910,7 +915,7 @@ window.renderGov = (G, root) => {
         const list = el('div'); list.style.cssText = 'display:flex;flex-direction:column;gap:8px';
         let docsP = null; const msg = el('p', 'mini'); msg.style.marginTop = '8px';
         const urls = {};
-        const getDoc = async f => { if (urls[f]) return urls[f]; if (!docsP) docsP = fetch('docs/proposals.lock.json?v=261222085144').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(j => unlock(PW, j)); const d = await docsP, x = d.files[f]; if (!x) throw new Error(); return (urls[f] = URL.createObjectURL(new Blob([b64(x.b64)], { type: x.type || 'application/pdf' }))); };
+        const getDoc = async f => { if (urls[f]) return urls[f]; if (!docsP) docsP = fetch('docs/proposals.lock.json?v=261222153029').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(j => unlock(PW, j)); const d = await docsP, x = d.files[f]; if (!x) throw new Error(); return (urls[f] = URL.createObjectURL(new Blob([b64(x.b64)], { type: x.type || 'application/pdf' }))); };
         const view = el('div'); view.style.cssText = 'display:none;margin-top:12px;border:1px solid #e5e8eb;border-radius:12px;overflow:hidden';
         const vh = el('div'); vh.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #e5e8eb';
         const vt = el('b', '', ''); const vx = el('button', 'btn', '닫기'); vx.type = 'button'; vx.style.cssText = 'border:0;cursor:pointer;font-family:inherit';
@@ -944,7 +949,15 @@ window.renderGov = (G, root) => {
     { const XB = (B.json.extra || {}).bootcamp, er = document.getElementById('etc-root'); if (XB && er && !er.dataset.done) { er.dataset.done = '1'; set('etc-title', XB.title || '참고 자료'); set('etc-sub', XB.sub || '');
       const tbl = (t, d, foot) => { const c = el('div', 'card'); c.appendChild(el('h3', '', t)); const bx = el('div', 'tbox'), tb = el('table'), th = el('thead'), hr = el('tr'); d.head.forEach(h => hr.appendChild(el('th', '', h))); th.appendChild(hr); tb.appendChild(th); const bd = el('tbody'); [...d.rows, ...(foot ? [foot] : [])].forEach((row, ri) => { const tr = el('tr'); row.forEach((v, i) => { const td = el('td', '', v); if (!i) td.style.fontWeight = '700'; if (/확인 필요/.test(v)) td.style.color = 'var(--red)'; if (foot && ri === d.rows.length) td.style.cssText += ';font-weight:700;background:var(--g50)'; if (/^(높음)$/.test(v)) td.style.cssText += ';color:var(--blue);font-weight:700'; tr.appendChild(td); }); bd.appendChild(tr); }); tb.appendChild(bd); bx.appendChild(tb); c.appendChild(bx); er.appendChild(c); };
       if (XB.notices) tbl('1. 사업별 공고 현황', XB.notices, XB.notices.total); if (XB.schedule) tbl('2. 추진 일정', XB.schedule); if (XB.compare) tbl('3. 첨단인재형과 실전인재형 비교', XB.compare); } }
-    // 신규사업 공고
+    // 이번 주 업데이트(12/22 사용자 지시: 다른 페이지로). 내용은 잠긴 데이터 extra.weekly
+    { const XW = (B.json.extra || {}).weekly, nr = document.getElementById('news-root'); if (XW && nr && !nr.dataset.done) { nr.dataset.done = '1'; set('news-title', XW.title || '이번 주 업데이트'); set('news-sub', XW.sub || '');
+      const ncard = t => { const c = el('div', 'card'); c.appendChild(el('h3', '', t)); nr.appendChild(c); return c; };
+      const ntable = (c, head, rows) => { const bx = el('div', 'tbox'), tb = el('table'), th = el('thead'), hr = el('tr'); head.forEach(h => hr.appendChild(el('th', '', h))); th.appendChild(hr); tb.appendChild(th); const bd = el('tbody'); rows.forEach(row => { const tr = el('tr'); row.forEach((v, i) => { const td = el('td', '', v); if (i === 1) td.style.fontWeight = '700'; if (/확인 필요/.test(v)) td.style.color = 'var(--red)'; tr.appendChild(td); }); bd.appendChild(tr); }); tb.appendChild(bd); bx.appendChild(tb); bx.style.marginTop = '10px'; c.appendChild(bx); };
+      const nlines = (c, L) => L.forEach(s => { const p = el('p', '', s); p.style.cssText = 'font-size:15px;margin:4px 0'; c.appendChild(p); });
+      if (XW.univ) { const c = ncard(XW.univ.title); nlines(c, XW.univ.lines || []); ntable(c, XW.univ.head, XW.univ.rows); }
+      if (XW.matchup) { const c = ncard(XW.matchup.title); (XW.matchup.items || []).forEach(it => { const h = el('p', '', it.head); h.style.cssText = 'font-weight:700;margin:12px 0 4px'; c.appendChild(h); const ul = el('ul'); ul.style.cssText = 'padding-left:20px;margin:0'; it.lines.forEach(s => { const li = el('li', '', s); li.style.cssText = 'font-size:15px;margin:3px 0'; if (/반드시|80%/.test(s)) li.style.fontWeight = '700'; ul.appendChild(li); }); c.appendChild(ul); }); }
+      if (XW.reports) { const c = ncard(XW.reports.title); ntable(c, XW.reports.head, XW.reports.rows); if (XW.reports.note) { const p = el('p', '', XW.reports.note); p.style.cssText = 'font-size:15px;font-weight:700;margin-top:12px'; c.appendChild(p); const b = el('button', 'btn', '사업 현황 보러가기'); b.type = 'button'; b.style.marginTop = '8px'; b.addEventListener('click', () => goPage('proj')); c.appendChild(b); } }
+    } }
     set('bs-n', bids.length); set('bs-new', bids.filter(b => yes(b.isNew)).length); set('bs-saved', bids.filter(b => yes(b.saved)).length);
     set('bs-soon', bids.filter(b => { const d = days(b.deadline); return d !== null && d <= 14; }).length);
     if (bids[0] && bids[0].collected) set('bid-sub', `나라장터·교육부 등에서 월·수·금 오전에 모은 공고입니다. 마감 7일 이내 공고는 뺐습니다. 마지막 수집 ${String(bids[0].collected).replace('T', ' ').slice(0, 16)}`);
